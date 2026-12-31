@@ -1,0 +1,23 @@
+name: Build Tl3ou
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o Tl3ou.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: gradle -p src assembleDebug
+      - run: |
+          cp src/app/build/outputs/apk/debug/app-debug.apk Tl3ou.apk
+          gh release create build-$GITHUB_RUN_NUMBER Tl3ou.apk --title "Tl3ou $GITHUB_RUN_NUMBER" --notes "APK"
+        env:
+          GH_TOKEN: ${{ github.token }}
